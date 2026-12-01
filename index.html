@@ -122,9 +122,11 @@ button{margin-top:14px;border:0;background:var(--accent);color:#17200f;font-weig
 <section class="card"><h2>История тренировок</h2><div id="history" class="muted">Пока записей нет.</div></section>
 </main>
 <script>
-const key="fpv-athlete-demo-trainings", pendingKey="fpv-demo-pending", bookKey="fpv-demo-book-import", $=id=>document.getElementById(id);
+const key="fpv-athlete-demo-trainings", pendingKey="fpv-demo-pending", rejectedKey="fpv-demo-rejected", bookKey="fpv-demo-book-import", $=id=>document.getElementById(id);
 const readPending=()=>{try{return JSON.parse(localStorage.getItem(pendingKey)||"[]")}catch{return []}};
 const writePending=x=>localStorage.setItem(pendingKey,JSON.stringify(x));
+const readRejected=()=>{try{return JSON.parse(localStorage.getItem(rejectedKey)||"[]")}catch{return []}};
+const writeRejected=x=>localStorage.setItem(rejectedKey,JSON.stringify(x));
 function setMode(mode){
   const coach=mode==="coach";
   $("coachPanel").hidden=!coach;$("rosterPanel").hidden=!coach;
@@ -170,9 +172,9 @@ function renderCoach(){
   info.append(name,meta,note);head.append(info);
   const actions=document.createElement("div");actions.className="action-row";
   const approve=document.createElement("button");approve.type="button";approve.textContent="Подтвердить";
-  approve.addEventListener("click",()=>{const p=readPending();const item=p.splice(i,1)[0];if(item){const all=get();all.push({...item,approved:true});localStorage.setItem(key,JSON.stringify(all));writePending(p);render();renderCoach();}});
+  approve.addEventListener("click",()=>{const p=readPending();const item=p.splice(i,1)[0];if(item){const all=get();all.push({...item,approved:true,status:"confirmed",reviewedAt:Date.now()});localStorage.setItem(key,JSON.stringify(all));writePending(p);render();renderCoach();}});
   const reject=document.createElement("button");reject.type="button";reject.className="secondary";reject.textContent="Отклонить";
-  reject.addEventListener("click",()=>{const p=readPending();p.splice(i,1);writePending(p);renderCoach();});
+  reject.addEventListener("click",()=>{const p=readPending();const item=p.splice(i,1)[0];if(item){const rejected=readRejected();rejected.push({...item,status:"rejected",reviewedAt:Date.now()});writeRejected(rejected);writePending(p);render();renderCoach();}});
   actions.append(approve,reject);card.append(head,actions);host.append(card);
  });
  const roster=$("roster");roster.replaceChildren();
@@ -208,11 +210,25 @@ function render(){
   item.append(symbol,title,detail);ab.append(item);
  });
  const box=$("history");box.replaceChildren();
- if(imported){const row=document.createElement("div");row.className="entry";const left=document.createElement("div"),date=document.createElement("div"),note=document.createElement("div"),duration=document.createElement("strong");
-  date.textContent="Перенос из лётной книжки";note.className="muted";note.textContent=imported.proof||"Исторический налёт";left.append(date,note);duration.textContent=Number(imported.hours).toFixed(1)+" ч";row.append(left,duration);box.append(row);}
- if(!list.length&&!imported){box.textContent="Пока записей нет.";return}
- list.slice().reverse().forEach(x=>{const row=document.createElement("div");row.className="entry";const left=document.createElement("div"),date=document.createElement("div"),note=document.createElement("div"),duration=document.createElement("strong");
-  date.textContent=x.date;note.className="muted";note.textContent=x.note||"Тренировка";left.append(date,note);duration.textContent=x.minutes+" мин";row.append(left,duration);box.append(row)});
+ if(imported){
+  const row=document.createElement("div");row.className="entry";
+  const left=document.createElement("div"),date=document.createElement("div"),note=document.createElement("div"),duration=document.createElement("strong");
+  date.textContent="Перенос из лётной книжки";note.className="muted";note.textContent=imported.proof||"Исторический налёт";
+  left.append(date,note);duration.textContent=Number(imported.hours).toFixed(1)+" ч";row.append(left,duration);box.append(row);
+ }
+ const pending=readPending().map(x=>({...x,status:"pending"}));
+ const rejected=readRejected();
+ const history=[...list.map(x=>({...x,status:"confirmed"})),...pending,...rejected]
+  .sort((a,b)=>(b.submittedAt||0)-(a.submittedAt||0));
+ if(!history.length&&!imported){box.textContent="Пока записей нет.";return}
+ history.forEach(x=>{
+  const row=document.createElement("div");row.className="entry";
+  const left=document.createElement("div"),date=document.createElement("div"),note=document.createElement("div"),duration=document.createElement("strong");
+  date.textContent=x.date||"Дата не указана";
+  const status=x.status==="confirmed"?"Подтверждена":x.status==="rejected"?"Отклонена":"На проверке";
+  note.className="muted";note.textContent=(x.note||"Тренировка")+" · "+status;
+  left.append(date,note);duration.textContent=x.minutes+" мин";row.append(left,duration);box.append(row);
+ });
 }
 $("importBook").addEventListener("click",()=>{
  const hours=Number($("bookHours").value),proof=$("bookProof").value.trim();
