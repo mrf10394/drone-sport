@@ -37,6 +37,22 @@ button{margin-top:14px;border:0;background:var(--accent);color:#17200f;font-weig
 .entry strong{color:var(--accent);white-space:nowrap}
 .notice{padding:10px 12px;border-radius:10px;background:#111b15;color:var(--muted);font-size:13px;margin-top:12px}
 @media(max-width:520px){.stats{grid-template-columns:1fr}.stat{display:flex;justify-content:space-between;align-items:center}.milestones{grid-template-columns:repeat(2,1fr)}}
+
+.role-switch{display:flex;gap:8px;margin-top:18px}
+.role-switch button{margin:0;flex:1;background:#111b15;color:var(--text);border:1px solid var(--line)}
+.role-switch button.active{background:var(--accent);color:#17200f;border-color:var(--accent)}
+.panel-note{margin-top:10px;color:var(--muted);font-size:13px}
+.action-row{display:flex;gap:8px;margin-top:10px}
+.action-row button{margin:0}
+.action-row .secondary{background:#29392e;color:var(--text);border:1px solid var(--line)}
+.request{padding:14px 0;border-top:1px solid var(--line)}
+.request:first-child{border-top:0}
+.request-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.request strong{display:block}
+.status{font-size:12px;color:var(--muted)}
+.roster-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.roster-row:first-child{border-top:0}
+@media(max-width:520px){.action-row{flex-direction:column}.request-head{flex-direction:column}}
 </style>
 </head>
 <body><main>
@@ -53,7 +69,26 @@ button{margin-top:14px;border:0;background:var(--accent);color:#17200f;font-weig
     <div class="progress"><div class="bar" id="bar"></div></div>
     <div class="muted" id="progressNote">До первого рубежа осталось 12 часов.</div>
   </div>
-  <div class="notice">Это демонстрационная версия: записи сохраняются только в этом браузере. В реальной версии налёт будет засчитываться после подтверждения тренером.</div>
+  <div class="notice">Демо-режим: данные сохраняются только в этом браузере. Переключение роли здесь не является авторизацией.</div>
+</section>
+<section class="card">
+  <h2>Режим просмотра</h2>
+  <div class="role-switch">
+    <button type="button" id="athleteMode" class="active">Спортсмен</button>
+    <button type="button" id="coachMode">Тренер · демо</button>
+  </div>
+  <div class="panel-note">Переключатель нужен только для проверки интерфейса. Настоящие роли будут назначаться после подключения авторизации.</div>
+</section>
+<section class="card" id="coachPanel" hidden>
+  <div class="section-head"><h2>Кабинет тренера</h2><span class="tag" id="pendingCount">0 заявок</span></div>
+  <div class="muted" style="margin-bottom:14px">Проверяйте записи спортсменов. Подтверждённые тренировки учитываются в налёте.</div>
+  <div id="requests"></div>
+  <div class="notice" id="emptyRequests">Новых заявок пока нет.</div>
+</section>
+<section class="card" id="rosterPanel" hidden>
+  <h2>Спортсмены</h2>
+  <div class="muted" style="margin-bottom:10px">Демо-сводка по записям в этом браузере.</div>
+  <div id="roster"></div>
 </section>
 <section class="card">
   <div class="section-head"><h2>Ступени налёта</h2><span class="muted">каждые 12 часов · до 300 ч</span></div>
@@ -66,7 +101,7 @@ button{margin-top:14px;border:0;background:var(--accent);color:#17200f;font-weig
 </section>
 <section class="card">
   <h2>Добавить тренировку</h2>
-  <div class="muted">Для проверки интерфейса. Запись здесь сразу добавляется в демо-налёт.</div>
+  <div class="muted">Тренировка отправится тренеру на подтверждение. До подтверждения она не входит в налёт.</div>
   <form id="form">
     <label for="date">Дата</label><input id="date" type="date" required>
     <label for="minutes">Длительность, минут</label><input id="minutes" type="number" min="1" max="600" placeholder="Например, 45" required>
@@ -77,7 +112,18 @@ button{margin-top:14px;border:0;background:var(--accent);color:#17200f;font-weig
 <section class="card"><h2>История тренировок</h2><div id="history" class="muted">Пока записей нет.</div></section>
 </main>
 <script>
-const key="fpv-athlete-demo-trainings", $=id=>document.getElementById(id);
+const key="fpv-athlete-demo-trainings", pendingKey="fpv-demo-pending", $=id=>document.getElementById(id);
+const readPending=()=>{try{return JSON.parse(localStorage.getItem(pendingKey)||"[]")}catch{return []}};
+const writePending=x=>localStorage.setItem(pendingKey,JSON.stringify(x));
+function setMode(mode){
+  const coach=mode==="coach";
+  $("coachPanel").hidden=!coach;$("rosterPanel").hidden=!coach;
+  $("athleteMode").classList.toggle("active",!coach);$("coachMode").classList.toggle("active",coach);
+  document.querySelectorAll("#form input, #form button").forEach(el=>el.disabled=coach);
+  renderCoach();
+}
+$("athleteMode").addEventListener("click",()=>setMode("athlete"));
+$("coachMode").addEventListener("click",()=>setMode("coach"));
 const milestoneNames=[
 "Первый рубеж","Уверенный старт","Ритм тренировок","Навык закреплён","Полёт за полётом",
 "Точность в управлении","Опыт в копилке","Почти сотня","Сотня налёта","Стабильная практика",
@@ -93,6 +139,33 @@ const achievementDefs=[
 ];
 $("date").value=new Date().toISOString().slice(0,10);
 function get(){try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return []}}
+function renderCoach(){
+ const pending=readPending(), confirmed=get();
+ $("pendingCount").textContent=pending.length+" заявок";
+ $("emptyRequests").hidden=pending.length>0;
+ const host=$("requests");host.replaceChildren();
+ pending.forEach((x,i)=>{
+  const card=document.createElement("div");card.className="request";
+  const head=document.createElement("div");head.className="request-head";
+  const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("div"),note=document.createElement("div");
+  name.textContent=x.athlete||"Спортсмен";
+  meta.className="muted";meta.textContent=x.date+" · "+x.minutes+" мин";
+  note.className="muted";note.textContent=x.note||"Без заметки";
+  info.append(name,meta,note);head.append(info);
+  const actions=document.createElement("div");actions.className="action-row";
+  const approve=document.createElement("button");approve.type="button";approve.textContent="Подтвердить";
+  approve.addEventListener("click",()=>{const p=readPending();const item=p.splice(i,1)[0];if(item){const all=get();all.push({...item,approved:true});localStorage.setItem(key,JSON.stringify(all));writePending(p);render();renderCoach();}});
+  const reject=document.createElement("button");reject.type="button";reject.className="secondary";reject.textContent="Отклонить";
+  reject.addEventListener("click",()=>{const p=readPending();p.splice(i,1);writePending(p);renderCoach();});
+  actions.append(approve,reject);card.append(head,actions);host.append(card);
+ });
+ const roster=$("roster");roster.replaceChildren();
+ const hours=confirmed.reduce((sum,x)=>sum+x.minutes,0)/60;
+ const row=document.createElement("div");row.className="roster-row";
+ const left=document.createElement("span");left.textContent="Демо-спортсмен";
+ const right=document.createElement("strong");right.textContent=hours.toFixed(1)+" ч · "+confirmed.length+" тренировок";
+ row.append(left,right);roster.append(row);
+}
 function render(){
  const list=get(),mins=list.reduce((s,x)=>s+x.minutes,0),hours=mins/60,completed=Math.min(25,Math.floor(hours/12)),next=completed<25?(completed+1)*12:300;
  $("hours").textContent=hours.toFixed(1)+" ч";$("sessions").textContent=list.length;
@@ -123,7 +196,7 @@ function render(){
   date.textContent=x.date;note.className="muted";note.textContent=x.note||"Тренировка";left.append(date,note);duration.textContent=x.minutes+" мин";row.append(left,duration);box.append(row)});
 }
 $("form").addEventListener("submit",e=>{e.preventDefault();const minutes=Number($("minutes").value);if(minutes<1)return;
- const list=get();list.push({date:$("date").value,minutes,note:$("note").value.trim()});localStorage.setItem(key,JSON.stringify(list));
- $("form").reset();$("date").value=new Date().toISOString().slice(0,10);render()});
-render();
+ const list=readPending();list.push({date:$("date").value,minutes,note:$("note").value.trim(),athlete:"Демо-спортсмен",submittedAt:Date.now()});writePending(list);
+ $("form").reset();$("date").value=new Date().toISOString().slice(0,10);renderCoach()});
+render();renderCoach();
 </script></body></html>
