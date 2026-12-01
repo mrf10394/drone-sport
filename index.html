@@ -176,7 +176,6 @@ function renderCoach(){
   actions.append(approve,reject);card.append(head,actions);host.append(card);
  });
  const roster=$("roster");roster.replaceChildren();
- const imported=(()=>{try{return JSON.parse(localStorage.getItem(bookKey)||"null")}catch{return null}})();
  const hours=confirmed.reduce((sum,x)=>sum+x.minutes,0)/60+(imported?Number(imported.hours)||0:0);
  const row=document.createElement("div");row.className="roster-row";
  const left=document.createElement("span");left.textContent="Демо-спортсмен";
