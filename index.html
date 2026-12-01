@@ -7,58 +7,120 @@
 <style>
 :root{--bg:#101914;--panel:#1b2921;--line:#33463a;--text:#f3f6f2;--muted:#a9b8ad;--accent:#b7e34a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
-main{max-width:760px;margin:auto;padding:24px 16px 48px}header{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.12em}h1{margin:4px 0 0;font-size:clamp(24px,5vw,34px)}
-h2{margin:0 0 14px;font-size:19px}.tag{border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--muted);font-size:12px}
+main{max-width:820px;margin:auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.12em}
+h1{margin:4px 0 0;font-size:clamp(24px,5vw,34px)}h2{margin:0 0 14px;font-size:19px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--muted);font-size:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:18px}
 .profile{display:flex;align-items:center;gap:14px}.avatar{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:#2e422e;color:var(--accent);font-size:28px}
 .name{font-size:20px;font-weight:750}.muted{color:var(--muted);font-size:14px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.stat{background:#111b15;border-radius:12px;padding:14px}
-.value{font-size:25px;font-weight:800;color:var(--accent)}.label{color:var(--muted);font-size:12px}
-.progress{height:9px;background:#344438;border-radius:20px;overflow:hidden;margin:12px 0 6px}.bar{height:100%;width:0;background:var(--accent)}
-.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.badge{text-align:center;border:1px solid var(--line);border-radius:12px;padding:12px 6px}
-.badge span{display:block;font-size:27px}.badge small{display:block;color:var(--muted);margin-top:5px}
-label{display:block;margin:12px 0 6px;color:var(--muted);font-size:14px}input,button{width:100%;border-radius:10px;padding:12px;font:inherit}
-input{background:#111b15;color:var(--text);border:1px solid var(--line)}button{margin-top:14px;border:0;background:var(--accent);color:#17200f;font-weight:800;cursor:pointer}
-.entry{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:12px 0}.entry strong{color:var(--accent);white-space:nowrap}
-@media(max-width:480px){.stats{grid-template-columns:1fr}.stat{display:flex;justify-content:space-between;align-items:center}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.stat{background:#111b15;border-radius:12px;padding:14px}.value{font-size:25px;font-weight:800;color:var(--accent)}
+.label{color:var(--muted);font-size:12px}
+.progress{height:9px;background:#344438;border-radius:20px;overflow:hidden;margin:12px 0 6px}
+.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.milestones{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.milestone,.achievement{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:#111b15}
+.milestone.locked,.achievement.locked{opacity:.48;filter:saturate(.4)}
+.milestone .symbol,.achievement .symbol{font-size:24px;display:block}
+.milestone strong,.achievement strong{display:block;font-size:14px}
+.milestone small,.achievement small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.milestone.current{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.achievements{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+label{display:block;margin:12px 0 6px;color:var(--muted);font-size:14px}
+input,button{width:100%;border-radius:10px;padding:12px;font:inherit}
+input{background:#111b15;color:var(--text);border:1px solid var(--line)}
+button{margin-top:14px;border:0;background:var(--accent);color:#17200f;font-weight:800;cursor:pointer}
+.entry{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:12px 0}
+.entry strong{color:var(--accent);white-space:nowrap}
+.notice{padding:10px 12px;border-radius:10px;background:#111b15;color:var(--muted);font-size:13px;margin-top:12px}
+@media(max-width:520px){.stats{grid-template-columns:1fr}.stat{display:flex;justify-content:space-between;align-items:center}.milestones{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body><main>
 <header><div><div class="eyebrow">ФЕДЕРАЦИЯ ГОНОК ДРОНОВ</div><h1>Мой прогресс</h1></div><div class="tag">ДЕМО</div></header>
 <section class="card">
-<div class="profile"><div class="avatar">✦</div><div><div class="name">Спортсмен</div><div class="muted">FPV · Личный кабинет</div></div></div>
-<div class="stats">
-<div class="stat"><span class="label">Налёт</span><span class="value" id="hours">0 ч</span></div>
-<div class="stat"><span class="label">Тренировки</span><span class="value" id="sessions">0</span></div>
-<div class="stat"><span class="label">Очки</span><span class="value" id="points">0</span></div>
-</div>
-<div style="margin-top:20px"><div style="display:flex;justify-content:space-between;gap:12px"><strong>Следующий уровень</strong><span class="muted" id="levelText">0 / 10 часов</span></div>
-<div class="progress"><div class="bar" id="bar"></div></div><div class="muted">Набери 10 часов подтверждённого налёта</div></div>
+  <div class="profile"><div class="avatar">✦</div><div><div class="name">Спортсмен</div><div class="muted">FPV · Личный кабинет</div></div></div>
+  <div class="stats">
+    <div class="stat"><span class="label">Подтверждённый налёт</span><span class="value" id="hours">0 ч</span></div>
+    <div class="stat"><span class="label">Тренировки</span><span class="value" id="sessions">0</span></div>
+    <div class="stat"><span class="label">Следующий рубеж</span><span class="value" id="next">12 ч</span></div>
+  </div>
+  <div style="margin-top:20px">
+    <div class="section-head"><strong id="levelName">Первый рубеж</strong><span class="muted" id="levelText">0 / 12 ч</span></div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="muted" id="progressNote">До первого рубежа осталось 12 часов.</div>
+  </div>
+  <div class="notice">Это демонстрационная версия: записи сохраняются только в этом браузере. В реальной версии налёт будет засчитываться после подтверждения тренером.</div>
 </section>
-<section class="card"><h2>Достижения</h2><div class="badges">
-<div class="badge"><span>🚀</span><strong>Первый вылет</strong><small>1 тренировка</small></div>
-<div class="badge"><span>🎯</span><strong>В ритме</strong><small>5 тренировок</small></div>
-<div class="badge"><span>🏅</span><strong>Пилот</strong><small>10 часов налёта</small></div>
-</div></section>
-<section class="card"><h2>Добавить тренировку</h2><div class="muted">Демо: записи сохраняются только в этом браузере.</div>
-<form id="form"><label for="date">Дата</label><input id="date" type="date" required>
-<label for="minutes">Длительность, минут</label><input id="minutes" type="number" min="1" max="600" placeholder="Например, 45" required>
-<label for="note">Заметка (необязательно)</label><input id="note" maxlength="100" placeholder="Тренировка на трассе">
-<button type="submit">Добавить тренировку</button></form></section>
+<section class="card">
+  <div class="section-head"><h2>Ступени налёта</h2><span class="muted">каждые 12 часов · до 300 ч</span></div>
+  <div class="milestones" id="milestones"></div>
+</section>
+<section class="card">
+  <h2>Отдельные достижения</h2>
+  <div class="muted" style="margin-bottom:14px">За события и регулярность — отдельно от общего налёта.</div>
+  <div class="achievements" id="achievements"></div>
+</section>
+<section class="card">
+  <h2>Добавить тренировку</h2>
+  <div class="muted">Для проверки интерфейса. Запись здесь сразу добавляется в демо-налёт.</div>
+  <form id="form">
+    <label for="date">Дата</label><input id="date" type="date" required>
+    <label for="minutes">Длительность, минут</label><input id="minutes" type="number" min="1" max="600" placeholder="Например, 45" required>
+    <label for="note">Заметка (необязательно)</label><input id="note" maxlength="100" placeholder="Тренировка на трассе">
+    <button type="submit">Добавить тренировку</button>
+  </form>
+</section>
 <section class="card"><h2>История тренировок</h2><div id="history" class="muted">Пока записей нет.</div></section>
 </main>
 <script>
-const key="fpv-athlete-demo-trainings",$=id=>document.getElementById(id);
+const key="fpv-athlete-demo-trainings", $=id=>document.getElementById(id);
+const milestoneNames=[
+"Первый рубеж","Уверенный старт","Ритм тренировок","Навык закреплён","Полёт за полётом",
+"Точность в управлении","Опыт в копилке","Почти сотня","Сотня налёта","Стабильная практика",
+"Уверенный маршрут","Контроль и точность","Новые горизонты","Полётный характер","Большой налёт",
+"На пути к 200","Двести — новый рубеж","Опыт в действии","Сложные задачи","Уверенность в полёте",
+"Точность под нагрузкой","Дальний маршрут","Большой путь пройден","Почти 300","Рубеж 300"
+];
+const achievementDefs=[
+{icon:"🚀",name:"Первый вылет",desc:"1 тренировка",test:n=>n>=1},
+{icon:"🎯",name:"В ритме",desc:"5 тренировок",test:n=>n>=5},
+{icon:"📍",name:"Регулярность",desc:"10 тренировок",test:n=>n>=10},
+{icon:"🗓️",name:"Тренировочный цикл",desc:"20 тренировок",test:n=>n>=20}
+];
 $("date").value=new Date().toISOString().slice(0,10);
 function get(){try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return []}}
 function render(){
- const list=get(),mins=list.reduce((s,x)=>s+x.minutes,0),hours=mins/60;
- $("hours").textContent=hours.toFixed(1)+" ч";$("sessions").textContent=list.length;$("points").textContent=mins;
- $("levelText").textContent=Math.min(hours,10).toFixed(1)+" / 10 часов";$("bar").style.width=Math.min(hours/10*100,100)+"%";
+ const list=get(),mins=list.reduce((s,x)=>s+x.minutes,0),hours=mins/60,completed=Math.min(25,Math.floor(hours/12)),next=completed<25?(completed+1)*12:300;
+ $("hours").textContent=hours.toFixed(1)+" ч";$("sessions").textContent=list.length;
+ $("next").textContent=completed>=25?"300 ч":next+" ч";
+ $("levelName").textContent=completed===0?"Первый рубеж":milestoneNames[completed-1];
+ const start=completed*12,target=Math.min(300,start+12);
+ const progress=completed>=25?100:Math.max(0,Math.min(100,(hours-start)/(target-start)*100));
+ $("levelText").textContent=completed>=25?"300 / 300 ч":hours.toFixed(1)+" / "+target+" ч";
+ $("bar").style.width=progress+"%";
+ $("progressNote").textContent=completed>=25?"Все 25 ступеней пройдены.": "До следующего рубежа осталось "+Math.max(0,target-hours).toFixed(1)+" ч.";
+ const ms=$("milestones");ms.replaceChildren();
+ milestoneNames.forEach((name,i)=>{const threshold=(i+1)*12,unlocked=hours>=threshold;
+  const item=document.createElement("div");item.className="milestone"+(unlocked?"":" locked")+(i===completed?" current":"");
+  const symbol=document.createElement("span");symbol.className="symbol";symbol.textContent=unlocked?"✓":"✦";
+  const title=document.createElement("strong");title.textContent=name;
+  const detail=document.createElement("small");detail.textContent=threshold+" ч";
+  item.append(symbol,title,detail);ms.append(item);
+ });
+ const ab=$("achievements");ab.replaceChildren();
+ achievementDefs.forEach(a=>{const item=document.createElement("div");item.className="achievement"+(a.test(list.length)?"":" locked");
+  const symbol=document.createElement("span");symbol.className="symbol";symbol.textContent=a.icon;
+  const title=document.createElement("strong");title.textContent=a.name;
+  const detail=document.createElement("small");detail.textContent=a.desc;
+  item.append(symbol,title,detail);ab.append(item);
+ });
  const box=$("history");box.replaceChildren();if(!list.length){box.textContent="Пока записей нет.";return}
  list.slice().reverse().forEach(x=>{const row=document.createElement("div");row.className="entry";const left=document.createElement("div"),date=document.createElement("div"),note=document.createElement("div"),duration=document.createElement("strong");
- date.textContent=x.date;note.className="muted";note.textContent=x.note||"Тренировка";left.append(date,note);duration.textContent=x.minutes+" мин";row.append(left,duration);box.append(row)})
+  date.textContent=x.date;note.className="muted";note.textContent=x.note||"Тренировка";left.append(date,note);duration.textContent=x.minutes+" мин";row.append(left,duration);box.append(row)});
 }
 $("form").addEventListener("submit",e=>{e.preventDefault();const minutes=Number($("minutes").value);if(minutes<1)return;
  const list=get();list.push({date:$("date").value,minutes,note:$("note").value.trim()});localStorage.setItem(key,JSON.stringify(list));
