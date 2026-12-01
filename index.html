@@ -82,6 +82,16 @@ button{margin-top:14px;border:0;background:var(--accent);color:#17200f;font-weig
 <section class="card" id="coachPanel" hidden>
   <div class="section-head"><h2>Кабинет тренера</h2><span class="tag" id="pendingCount">0 заявок</span></div>
   <div class="muted" style="margin-bottom:14px">Проверяйте записи спортсменов. Подтверждённые тренировки учитываются в налёте.</div>
+  <div class="request">
+    <h2>Разовый перенос из лётной книжки</h2>
+    <div class="muted">Укажите подтверждённый исторический налёт спортсмена. После сохранения повторный перенос будет заблокирован.</div>
+    <label for="bookHours">Часы по лётной книжке</label>
+    <input id="bookHours" type="number" min="0.1" max="10000" step="0.1" placeholder="Например, 105">
+    <label for="bookProof">Основание / примечание</label>
+    <input id="bookProof" maxlength="160" placeholder="Книжка проверена тренером, дата проверки">
+    <button type="button" id="importBook">Подтвердить разовый перенос</button>
+    <div class="notice" id="bookStatus">Перенос ещё не выполнен.</div>
+  </div>
   <div id="requests"></div>
   <div class="notice" id="emptyRequests">Новых заявок пока нет.</div>
 </section>
@@ -112,7 +122,7 @@ button{margin-top:14px;border:0;background:var(--accent);color:#17200f;font-weig
 <section class="card"><h2>История тренировок</h2><div id="history" class="muted">Пока записей нет.</div></section>
 </main>
 <script>
-const key="fpv-athlete-demo-trainings", pendingKey="fpv-demo-pending", $=id=>document.getElementById(id);
+const key="fpv-athlete-demo-trainings", pendingKey="fpv-demo-pending", bookKey="fpv-demo-book-import", $=id=>document.getElementById(id);
 const readPending=()=>{try{return JSON.parse(localStorage.getItem(pendingKey)||"[]")}catch{return []}};
 const writePending=x=>localStorage.setItem(pendingKey,JSON.stringify(x));
 function setMode(mode){
@@ -141,6 +151,12 @@ $("date").value=new Date().toISOString().slice(0,10);
 function get(){try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return []}}
 function renderCoach(){
  const pending=readPending(), confirmed=get();
+ const imported=(()=>{try{return JSON.parse(localStorage.getItem(bookKey)||"null")}catch{return null}})();
+ $("bookHours").disabled=!!imported;$("bookProof").disabled=!!imported;$("importBook").disabled=!!imported;
+ $("importBook").textContent=imported?"Перенос уже выполнен":"Подтвердить разовый перенос";
+ $("bookStatus").textContent=imported
+   ? "Перенос выполнен: "+Number(imported.hours).toFixed(1)+" ч · "+(imported.proof||"основание не указано")
+   : "Перенос ещё не выполнен.";
  $("pendingCount").textContent=pending.length+" заявок";
  $("emptyRequests").hidden=pending.length>0;
  const host=$("requests");host.replaceChildren();
@@ -160,14 +176,15 @@ function renderCoach(){
   actions.append(approve,reject);card.append(head,actions);host.append(card);
  });
  const roster=$("roster");roster.replaceChildren();
- const hours=confirmed.reduce((sum,x)=>sum+x.minutes,0)/60;
+ const imported=(()=>{try{return JSON.parse(localStorage.getItem(bookKey)||"null")}catch{return null}})();
+ const hours=confirmed.reduce((sum,x)=>sum+x.minutes,0)/60+(imported?Number(imported.hours)||0:0);
  const row=document.createElement("div");row.className="roster-row";
  const left=document.createElement("span");left.textContent="Демо-спортсмен";
  const right=document.createElement("strong");right.textContent=hours.toFixed(1)+" ч · "+confirmed.length+" тренировок";
  row.append(left,right);roster.append(row);
 }
 function render(){
- const list=get(),mins=list.reduce((s,x)=>s+x.minutes,0),hours=mins/60,completed=Math.min(25,Math.floor(hours/12)),next=completed<25?(completed+1)*12:300;
+ const list=get(),mins=list.reduce((s,x)=>s+x.minutes,0),imported=(()=>{try{return JSON.parse(localStorage.getItem(bookKey)||"null")}catch{return null}})(),hours=mins/60+(imported?Number(imported.hours)||0:0),completed=Math.min(25,Math.floor(hours/12)),next=completed<25?(completed+1)*12:300;
  $("hours").textContent=hours.toFixed(1)+" ч";$("sessions").textContent=list.length;
  $("next").textContent=completed>=25?"300 ч":next+" ч";
  $("levelName").textContent=completed===0?"Первый рубеж":milestoneNames[completed-1];
@@ -191,10 +208,21 @@ function render(){
   const detail=document.createElement("small");detail.textContent=a.desc;
   item.append(symbol,title,detail);ab.append(item);
  });
- const box=$("history");box.replaceChildren();if(!list.length){box.textContent="Пока записей нет.";return}
+ const box=$("history");box.replaceChildren();
+ if(imported){const row=document.createElement("div");row.className="entry";const left=document.createElement("div"),date=document.createElement("div"),note=document.createElement("div"),duration=document.createElement("strong");
+  date.textContent="Перенос из лётной книжки";note.className="muted";note.textContent=imported.proof||"Исторический налёт";left.append(date,note);duration.textContent=Number(imported.hours).toFixed(1)+" ч";row.append(left,duration);box.append(row);}
+ if(!list.length&&!imported){box.textContent="Пока записей нет.";return}
  list.slice().reverse().forEach(x=>{const row=document.createElement("div");row.className="entry";const left=document.createElement("div"),date=document.createElement("div"),note=document.createElement("div"),duration=document.createElement("strong");
   date.textContent=x.date;note.className="muted";note.textContent=x.note||"Тренировка";left.append(date,note);duration.textContent=x.minutes+" мин";row.append(left,duration);box.append(row)});
 }
+$("importBook").addEventListener("click",()=>{
+ const hours=Number($("bookHours").value),proof=$("bookProof").value.trim();
+ if(!Number.isFinite(hours)||hours<=0){$("bookStatus").textContent="Введите число часов больше нуля.";return}
+ if(!proof){$("bookStatus").textContent="Добавьте основание: отметку о проверке лётной книжки.";return}
+ if(localStorage.getItem(bookKey)){renderCoach();return}
+ localStorage.setItem(bookKey,JSON.stringify({hours,proof,confirmedAt:new Date().toISOString()}));
+ render();renderCoach();
+});
 $("form").addEventListener("submit",e=>{e.preventDefault();const minutes=Number($("minutes").value);if(minutes<1)return;
  const list=readPending();list.push({date:$("date").value,minutes,note:$("note").value.trim(),athlete:"Демо-спортсмен",submittedAt:Date.now()});writePending(list);
  $("form").reset();$("date").value=new Date().toISOString().slice(0,10);renderCoach()});
