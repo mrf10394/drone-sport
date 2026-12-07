@@ -66,12 +66,97 @@
 #simulatorPanel,#missionsPanel,#engineeringPanel,#competitionsPanel{scroll-margin-top:16px}
 #simulatorPanel>.section-head,#missionsPanel>.section-head,#competitionsPanel>.section-head{margin-bottom:10px}
 @media(max-width:600px){.directions-grid{grid-template-columns:1fr}.direction-card{min-height:112px}.directions-heading h2{font-size:21px}}
+
+/* Pilot passport dashboard */
+.pilot-passport{position:relative;overflow:hidden;padding:22px;background:linear-gradient(145deg,#1c3025 0%,#14251c 55%,#101e17 100%);border-color:#3a5945}
+.passport-top{display:flex;align-items:center;justify-content:space-between;gap:16px;position:relative;padding:4px 4px 20px}
+.passport-identity{display:flex;align-items:center;gap:15px;min-width:0}
+.passport-avatar{width:66px;height:66px;flex:0 0 66px;border-radius:19px;background:linear-gradient(145deg,#38583a,#213b2b);color:#c3f05a;font-size:30px;border:1px solid #547448}
+.passport-kicker{font-size:10px;font-weight:800;letter-spacing:.13em;color:#b9ed55;margin-bottom:6px}
+.passport-identity .name{font-size:23px;line-height:1.15}
+.passport-drone{width:160px;height:76px;display:grid;place-items:center;color:#b9ed55;font-size:26px;font-weight:900;font-style:italic;letter-spacing:.14em;opacity:.72;border-radius:50%;background:radial-gradient(ellipse at center,rgba(161,226,65,.18),rgba(14,32,21,0) 68%);text-shadow:0 0 24px rgba(185,237,85,.5)}
+.passport-level-row{display:grid;grid-template-columns:175px minmax(0,1fr);gap:12px;align-items:stretch}
+.passport-level{border:1px solid #3c5a43;border-radius:15px;padding:15px;background:linear-gradient(150deg,#263f2e,#172a20);display:flex;flex-direction:column;justify-content:center;gap:5px}
+.passport-level-label{font-size:10px;letter-spacing:.12em;color:#b9ed55;font-weight:800}
+.passport-level strong{font-size:19px;line-height:1.2}
+.passport-level span{font-size:11px;color:var(--muted)}
+.passport-progress{border:1px solid #304a39;border-radius:15px;padding:14px 16px;background:#101d16;display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+.passport-progress-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.passport-progress-head>div:first-child{display:flex;flex-direction:column;gap:4px}
+.passport-progress-head #hours{font-size:27px;font-weight:900;color:#b9ed55;line-height:1}
+.passport-next{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
+.passport-next span,.passport-next small{font-size:10px;color:var(--muted)}
+.passport-next strong{font-size:19px;color:#fff}
+.passport-next small{color:#b9ed55}
+.passport-progress-bar{margin:0;height:10px;background:#263a2d}
+.passport-progress-bar .bar{background:linear-gradient(90deg,#9edb3f,#d0f66c);box-shadow:0 0 12px rgba(185,237,85,.2)}
+.passport-progress-foot{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:var(--muted)}
+.passport-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}
+.passport-metric{position:relative;min-width:0;padding:12px 13px 11px 44px;border-radius:13px;border:1px solid #2e4838;background:rgba(10,25,17,.75);display:flex;flex-direction:column;gap:2px}
+.passport-metric .metric-icon{position:absolute;left:12px;top:14px;font-size:18px;color:#b9ed55}
+.passport-metric .label{font-size:10px;color:#b7c5b9;line-height:1.3}
+.passport-metric strong{font-size:21px;line-height:1.2;color:#c0ed5c}
+.passport-metric small{font-size:9px;color:var(--muted)}
+.passport-development{margin-top:19px}
+.passport-section-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.passport-section-head strong{font-size:16px}
+.passport-section-head span{font-size:10px;color:var(--muted)}
+.passport-directions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.passport-direction{min-width:0;padding:12px;border-radius:13px;background:linear-gradient(145deg,#20372a,#15271d);border:1px solid #35513f;display:flex;flex-direction:column;gap:6px}
+.passport-direction strong{font-size:12px}
+.passport-direction b{font-size:13px;color:#c2ee62;line-height:1.35}
+.passport-direction small{font-size:10px;color:var(--muted);line-height:1.35}
+.passport-highlight{display:flex;align-items:center;gap:13px;margin-top:13px;padding:13px 16px;border:1px solid #88bd3d;border-radius:13px;background:linear-gradient(100deg,rgba(130,190,51,.18),rgba(12,30,18,.75));box-shadow:inset 0 0 22px rgba(147,204,62,.07)}
+.highlight-icon{width:37px;height:37px;display:grid;place-items:center;border-radius:11px;background:#304b27;color:#d0f66c;font-size:21px;flex:0 0 37px}
+.passport-highlight div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.passport-highlight small{font-size:9px;letter-spacing:.12em;color:#b9ed55;font-weight:800}
+.passport-highlight strong{font-size:12px;line-height:1.4}
+@media(max-width:700px){.pilot-passport{padding:16px}.passport-drone{width:70px;font-size:19px}.passport-level-row{grid-template-columns:1fr}.passport-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.passport-directions{grid-template-columns:repeat(2,minmax(0,1fr))}.passport-identity .name{font-size:19px}}
+@media(max-width:420px){.passport-drone{display:none}.passport-progress-head{align-items:flex-start}.passport-progress-head #hours{font-size:24px}.passport-next strong{font-size:17px}.passport-section-head span{display:none}.passport-direction{padding:10px}.passport-highlight strong{font-size:11px}}
 </style></head>
 <body><main>
 <header><div><div class="eyebrow">ФЕДЕРАЦИЯ ГОНОК ДРОНОВ</div><h1>Мой прогресс</h1></div><div class="tag" id="accountTag">ВХОД НЕ ВЫПОЛНЕН</div></header>
 
 <section class="card" id="authPanel"><h2>Вход в личный кабинет</h2><div class="muted">Войдите под своей учётной записью Google.</div><button id="googleBtn" type="button">Войти через Google</button><div class="notice" id="authMessage">Для входа используйте Google-аккаунт, привязанный к вашей учётной записи спортсмена.</div></section>
-<section class="card" id="appPanel" hidden><div class="profile"><div class="avatar">✦</div><div class="profile-main"><div class="profile-name-row"><div class="name" id="profileName">Спортсмен</div><button id="editProfileToggle" class="edit-name" type="button" aria-label="Изменить имя и фамилию" title="Изменить имя и фамилию">✎</button></div><div class="muted">FPV · Личный кабинет</div></div></div><div id="profileEdit" class="profile-edit" hidden><div class="grid2"><div><label for="editFirstName">Имя</label><input id="editFirstName" autocomplete="given-name" placeholder="Имя"></div><div><label for="editLastName">Фамилия</label><input id="editLastName" autocomplete="family-name" placeholder="Фамилия"></div></div><button id="saveProfileName" type="button">Сохранить имя и фамилию</button><button id="cancelProfileEdit" class="secondary" type="button">Отмена</button><div class="notice" id="profileEditMessage" hidden></div></div><div class="stats"><div class="stat"><span class="label">Подтверждённый налёт</span><span class="value" id="hours">0 ч</span></div><div class="stat"><span class="label">Тренировки</span><span class="value" id="sessions">0</span></div><div class="stat"><span class="label">Следующий рубеж</span><span class="value" id="next">12 ч</span></div></div><div style="margin-top:20px"><div class="section-head"><strong id="levelName">Первый рубеж</strong><span class="muted" id="levelText">0 / 12 ч</span></div><div class="progress"><div class="bar" id="bar"></div></div><div class="muted" id="progressNote"></div></div><div class="notice" id="roleNote"></div></section>
+<section class="card pilot-passport" id="appPanel" hidden>
+<div class="passport-top">
+ <div class="passport-identity">
+  <div class="avatar passport-avatar">✦</div>
+  <div class="profile-main">
+   <div class="passport-kicker">ПАСПОРТ ПИЛОТА</div>
+   <div class="profile-name-row"><div class="name" id="profileName">Спортсмен</div><button id="editProfileToggle" class="edit-name" type="button" aria-label="Изменить имя и фамилию" title="Изменить имя и фамилию">✎</button></div>
+   <div class="muted">Школа дронов · Дворец борьбы</div>
+  </div>
+ </div>
+ <div class="passport-drone" aria-hidden="true">FPV</div>
+</div>
+<div id="profileEdit" class="profile-edit" hidden><div class="grid2"><div><label for="editFirstName">Имя</label><input id="editFirstName" autocomplete="given-name" placeholder="Имя"></div><div><label for="editLastName">Фамилия</label><input id="editLastName" autocomplete="family-name" placeholder="Фамилия"></div></div><button id="saveProfileName" type="button">Сохранить имя и фамилию</button><button id="cancelProfileEdit" class="secondary" type="button">Отмена</button><div class="notice" id="profileEditMessage" hidden></div></div>
+<div class="passport-level-row">
+ <div class="passport-level"><div class="passport-level-label">ТВОЙ УРОВЕНЬ</div><strong id="levelName">Первый рубеж</strong><span id="passportLevelText">Начало пути пилота</span></div>
+ <div class="passport-progress">
+  <div class="passport-progress-head"><div><span class="passport-kicker">ПОДТВЕРЖДЁННЫЙ НАЛЁТ</span><strong id="hours">0 ч</strong></div><div class="passport-next"><span>Следующая ступень</span><strong id="next">12 ч</strong><small id="passportRemaining">До следующего рубежа</small></div></div>
+  <div class="progress passport-progress-bar"><div class="bar" id="bar"></div></div>
+  <div class="passport-progress-foot"><span id="levelText">0 / 12 ч</span><span id="progressNote">Начни свой путь!</span></div>
+ </div>
+</div>
+<div class="passport-metrics">
+ <div class="passport-metric"><span class="metric-icon">◷</span><span class="label">Тренировки</span><strong id="sessions">0</strong><small>подтверждено</small></div>
+ <div class="passport-metric"><span class="metric-icon">🎮</span><span class="label">Упражнения</span><strong id="passportSimCount">—</strong><small>освоено</small></div>
+ <div class="passport-metric"><span class="metric-icon">🚁</span><span class="label">Полётные миссии</span><strong id="passportMissionCount">—</strong><small>освоено</small></div>
+ <div class="passport-metric"><span class="metric-icon">🏁</span><span class="label">Личные рекорды</span><strong id="passportRaceCount">—</strong><small>трасс с результатом</small></div>
+</div>
+<div class="passport-development">
+ <div class="passport-section-head"><strong>Развитие по направлениям</strong><span>Твой путь в школе дронов</span></div>
+ <div class="passport-directions" id="passportDirections">
+  <div class="passport-direction"><b>🎮 Симулятор</b><span>Загрузка прогресса…</span></div>
+  <div class="passport-direction"><b>🚁 Реальные полёты</b><span>Загрузка прогресса…</span></div>
+  <div class="passport-direction"><b>🔧 Инженерия</b><span>Загрузка прогресса…</span></div>
+  <div class="passport-direction"><b>🏁 Соревнования</b><span>Загрузка прогресса…</span></div>
+ </div>
+</div>
+<div class="passport-highlight" id="passportHighlight"><span class="highlight-icon">✦</span><div><small>ТВОЙ СЛЕДУЮЩИЙ ШАГ</small><strong>Продолжай тренироваться — новые достижения появятся здесь</strong></div></div>
+<div class="notice" id="roleNote"></div>
+</section>
 <section class="card directions-hub" id="progressOverviewPanel" hidden><div class="directions-heading"><div><div class="eyebrow">ТВОЯ ТРАЕКТОРИЯ</div><h2>Мои направления</h2><p class="muted">Выбирай направление и продолжай развивать навыки пилота.</p></div><div class="directions-mark">✦</div></div><div class="module-preview directions-grid">
 <button type="button" class="direction-card direction-sim" data-direction="simulatorPanel"><span class="direction-icon">🎮</span><span class="direction-copy"><strong>Симулятор</strong><small>Тренируй управление, точность и контроль дрона</small><span class="direction-meta">Упражнения · освоение навыков</span></span><span class="direction-arrow">↗</span></button>
 <button type="button" class="direction-card direction-flight" data-direction="missionsPanel"><span class="direction-icon">🚁</span><span class="direction-copy"><strong>Реальные полёты</strong><small>Выполняй миссии и подтверждай навыки на настоящем дроне</small><span class="direction-meta">Полётные миссии</span></span><span class="direction-arrow">↗</span></button>
@@ -113,7 +198,33 @@ const [pr,rr]=await Promise.all([supabaseClient.from("profiles").select("display
 $("editProfileToggle").addEventListener("click",()=>{const open=$("profileEdit").hidden;show("profileEdit",open);show("profileEditMessage",false);if(open){const parts=($("profileName").textContent||"").trim().split(/\s+/);if(!$("editFirstName").value)$("editFirstName").value=parts[0]||"";if(!$("editLastName").value)$("editLastName").value=parts.slice(1).join(" ");}});
 $("cancelProfileEdit").addEventListener("click",()=>show("profileEdit",false));
 $("saveProfileName").addEventListener("click",async()=>{const first=$("editFirstName").value.trim(),last=$("editLastName").value.trim();if(!first||!last){message("profileEditMessage","Укажите и имя, и фамилию.");show("profileEditMessage",true);return}const displayName=first+" "+last;$("saveProfileName").disabled=true;const {error}=await supabaseClient.from("profiles").update({display_name:displayName}).eq("id",currentUser.id);$("saveProfileName").disabled=false;if(error){message("profileEditMessage","Не удалось сохранить: "+error.message);show("profileEditMessage",true);return}const {error:metaError}=await supabaseClient.auth.updateUser({data:{first_name:first,last_name:last,display_name:displayName}});profile={...(profile||{}),display_name:displayName};$("profileName").textContent=displayName;message("profileEditMessage",metaError?"Имя сохранено в профиле. Метаданные аккаунта не обновились: "+metaError.message:"Имя и фамилия сохранены.");show("profileEditMessage",true);});
-async function refreshData(){if(!currentUser)return;let sessionsQuery=supabaseClient.from("training_sessions").select("id,athlete_id,training_date,duration_minutes,notes,status,submitted_at,review_note").order("submitted_at",{ascending:false}),engineeringQuery=supabaseClient.from("engineering_sessions").select("id,athlete_id,engineering_date,duration_minutes,notes,status,submitted_at,review_note").order("submitted_at",{ascending:false});if(!isStaff){sessionsQuery=sessionsQuery.eq("athlete_id",currentUser.id);engineeringQuery=engineeringQuery.eq("athlete_id",currentUser.id)}const [sr,br,er,ebr]=await Promise.all([sessionsQuery,supabaseClient.from("pilot_book_imports").select("id,athlete_id,hours,proof_reference,imported_at"),engineeringQuery,supabaseClient.from("engineering_book_imports").select("id,athlete_id,engineering_days,proof_reference,imported_at")]);if(sr.error||br.error||er.error||ebr.error){message("roleNote","Ошибка загрузки данных: "+(sr.error||br.error||er.error||ebr.error).message);return}allSessions=sr.data||[];bookImports=br.data||[];allEngineeringSessions=er.data||[];engineeringBookImports=ebr.data||[];await refreshSimulator();await refreshMissions();await refreshRaces();await refreshEngineeringProjects();if(isStaff){await loadCoachData()}else{renderAthlete(allSessions.filter(x=>x.athlete_id===currentUser.id),bookImports.find(x=>x.athlete_id===currentUser.id)||null);renderEngineering(allEngineeringSessions.filter(x=>x.athlete_id===currentUser.id),engineeringBookImports.find(x=>x.athlete_id===currentUser.id)||null);renderEngineeringPilotProjects();}}
+function renderPilotPassport(sessions,book,engineeringSessions,engineeringBook){
+ const approved=sessions.filter(x=>x.status==="approved"),hours=approved.reduce((a,x)=>a+Number(x.duration_minutes||0),0)/60+Number(book?.hours||0);
+ const totalExercises=simExercises.length,masteredExercises=simProgress.filter(p=>p.athlete_id===currentUser.id).length;
+ const totalMissions=missions.length,masteredMissions=missionProgress.filter(p=>p.athlete_id===currentUser.id&&p.mastered_at).length;
+ const engDays=engineeringSessions.filter(x=>x.status==="approved").length+Number(engineeringBook?.engineering_days||0);
+ const activeTracks=raceTracks.filter(t=>t.active),records=activeTracks.filter(t=>raceBest(t.id,currentUser.id));
+ const level=Math.min(30,Math.floor(hours/10)),target=level>=30?300:(level+1)*10,remaining=Math.max(0,target-hours);
+ $("passportLevelText").textContent=level>=10?"Опытный пилот":level>=5?"Уверенный пилот":level>=1?"Пилот в развитии":"Начало пути пилота";
+ $("passportRemaining").textContent=level>=30?"Все ступени пройдены":"Осталось "+remaining.toFixed(1)+" ч";
+ $("passportSimCount").textContent=masteredExercises+" / "+totalExercises;
+ $("passportMissionCount").textContent=masteredMissions+" / "+totalMissions;
+ $("passportRaceCount").textContent=records.length;
+ const directions=[
+  ["🎮 Симулятор",masteredExercises+" из "+totalExercises+" упражнений освоено","Точность и управление"],
+  ["🚁 Реальные полёты",masteredMissions+" из "+totalMissions+" миссий освоено","Навыки на настоящем дроне"],
+  ["🔧 Инженерия",engDays+" инженерных дней","Практика и командные проекты"],
+  ["🏁 Соревнования",records.length+" трасс с личными рекордами","Лучшие подтверждённые результаты"]
+ ];
+ const host=$("passportDirections");host.replaceChildren();
+ directions.forEach((d,i)=>{const card=safeText("div","","passport-direction"),top=safeText("strong",d[0]),value=safeText("b",d[1]),desc=safeText("small",d[2]);card.append(top,value,desc);host.append(card)});
+ let highlight="Продолжай тренироваться — новые достижения появятся здесь";
+ const latestRace=raceResults.filter(r=>r.athlete_id===currentUser.id&&r.verified).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
+ if(latestRace){const track=raceTracks.find(t=>t.id===latestRace.track_id);highlight="Последний подтверждённый результат: "+(track?.title||"трасса")+" — "+raceTime(latestRace.time_ms)}
+ else if(remaining>0)highlight="До следующей ступени налёта осталось "+remaining.toFixed(1)+" часа";
+ $("passportHighlight").querySelector("strong").textContent=highlight;
+}
+async function refreshData(){if(!currentUser)return;let sessionsQuery=supabaseClient.from("training_sessions").select("id,athlete_id,training_date,duration_minutes,notes,status,submitted_at,review_note").order("submitted_at",{ascending:false}),engineeringQuery=supabaseClient.from("engineering_sessions").select("id,athlete_id,engineering_date,duration_minutes,notes,status,submitted_at,review_note").order("submitted_at",{ascending:false});if(!isStaff){sessionsQuery=sessionsQuery.eq("athlete_id",currentUser.id);engineeringQuery=engineeringQuery.eq("athlete_id",currentUser.id)}const [sr,br,er,ebr]=await Promise.all([sessionsQuery,supabaseClient.from("pilot_book_imports").select("id,athlete_id,hours,proof_reference,imported_at"),engineeringQuery,supabaseClient.from("engineering_book_imports").select("id,athlete_id,engineering_days,proof_reference,imported_at")]);if(sr.error||br.error||er.error||ebr.error){message("roleNote","Ошибка загрузки данных: "+(sr.error||br.error||er.error||ebr.error).message);return}allSessions=sr.data||[];bookImports=br.data||[];allEngineeringSessions=er.data||[];engineeringBookImports=ebr.data||[];await refreshSimulator();await refreshMissions();await refreshRaces();await refreshEngineeringProjects();if(isStaff){await loadCoachData()}else{const mySessions=allSessions.filter(x=>x.athlete_id===currentUser.id),myBook=bookImports.find(x=>x.athlete_id===currentUser.id)||null,myEngineering=allEngineeringSessions.filter(x=>x.athlete_id===currentUser.id),myEngineeringBook=engineeringBookImports.find(x=>x.athlete_id===currentUser.id)||null;renderAthlete(mySessions,myBook);renderEngineering(myEngineering,myEngineeringBook);renderEngineeringPilotProjects();renderPilotPassport(mySessions,myBook,myEngineering,myEngineeringBook);}}
 function renderStats(sessions,book){const approved=sessions.filter(x=>x.status==="approved"),hours=approved.reduce((s,x)=>s+Number(x.duration_minutes||0),0)/60+Number(book?.hours||0),count=approved.length,completed=Math.min(30,Math.floor(hours/10)),next=completed<30?(completed+1)*10:300;$("hours").textContent=hours.toFixed(1)+" ч";$("sessions").textContent=count;$("next").textContent=completed>=30?"300 ч":next+" ч";$("levelName").textContent=completed===0?"Первый рубеж":milestoneNames[completed-1];const target=completed>=30?300:(completed+1)*10;$("levelText").textContent=completed>=30?"300 / 300 ч":hours.toFixed(1)+" / "+target+" ч";$("bar").style.width=(completed>=30?100:Math.max(0,Math.min(100,hours/target*100)))+"%";$("progressNote").textContent=completed>=30?"Все 30 наград получены.":"До следующей награды осталось "+Math.max(0,target-hours).toFixed(1)+" ч.";const ms=$("milestones");ms.replaceChildren();milestoneNames.forEach((name,i)=>{const threshold=(i+1)*10,unlocked=hours>=threshold,item=safeText("div","","milestone"+(unlocked?"":" locked")+(i===completed?" current":"")),art=safeText("div","","award-art");const awardImageCells=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,28,28,15,24,25,26,22,29];const cell=awardImageCells[i];art.style.backgroundPosition=((cell%6)*20)+"% "+(Math.floor(cell/6)*25)+"%";art.setAttribute("role","img");art.setAttribute("aria-label",name);item.append(art,safeText("strong",name),safeText("small",milestoneDescriptions[i]+" · "+threshold+" ч"));ms.append(item)});const ab=$("achievements");ab.replaceChildren();achievementDefs.forEach(a=>{const unlocked=a.test.length===2?a.test(hours,count):a.test(hours);const item=safeText("div","","achievement"+(unlocked?"":" locked"));item.append(safeText("span",a.icon,"symbol"),safeText("strong",a.name),safeText("small",a.desc));ab.append(item)});const mosquitoUnlocked=hasMosquitoAward(sessions);const secret=safeText("div","","achievement"+(mosquitoUnlocked?" mosquito-earned":" locked"));secret.append(safeText("span","🦟","symbol"),safeText("strong","Комарик, лопни шарик"),safeText("small",mosquitoUnlocked?"Секретное достижение · 5 декабря 2026":"Достижение закрыто"));ab.append(secret)}
 function renderHistory(sessions,book){const host=$("history");host.replaceChildren();if(book){const row=safeText("div","","entry"),left=document.createElement("div");left.append(safeText("div","Перенос из лётной книжки"),safeText("div",book.proof_reference||"Исторический налёт","muted"));row.append(left,safeText("strong",Number(book.hours).toFixed(1)+" ч"));host.append(row)}if(!sessions.length&&!book){host.textContent="Пока записей нет.";return}sessions.forEach(x=>{const row=safeText("div","","entry"),left=document.createElement("div"),status=x.status==="approved"?"Подтверждена":x.status==="rejected"?"Отклонена":"На проверке";left.append(safeText("div",x.training_date),safeText("div",(x.notes||"Тренировка")+" · "+status+(x.review_note?" · "+x.review_note:""),"muted"));row.append(left,safeText("strong",x.duration_minutes+" мин"));host.append(row)})}
 const SECRET_EVENT_DATE="2026-12-05";
