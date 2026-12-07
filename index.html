@@ -113,6 +113,12 @@
 .passport-highlight strong{font-size:12px;line-height:1.4}
 @media(max-width:700px){.pilot-passport{padding:16px}.passport-drone{width:70px;font-size:19px}.passport-level-row{grid-template-columns:1fr}.passport-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.passport-directions{grid-template-columns:repeat(2,minmax(0,1fr))}.passport-identity .name{font-size:19px}}
 @media(max-width:420px){.passport-drone{display:none}.passport-progress-head{align-items:flex-start}.passport-progress-head #hours{font-size:24px}.passport-next strong{font-size:17px}.passport-section-head span{display:none}.passport-direction{padding:10px}.passport-highlight strong{font-size:11px}}
+
+.passport-highlights{display:grid;grid-template-columns:1fr;gap:8px;min-width:0;width:100%}
+.passport-highlights>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.passport-latest-record{padding-top:8px;border-top:1px solid rgba(185,237,85,.22)}
+.passport-latest-record strong{color:#d0f66c}
+.passport-direction:nth-child(3) b{font-size:12px;overflow-wrap:anywhere}
 </style></head>
 <body><main>
 <header><div><div class="eyebrow">ФЕДЕРАЦИЯ ГОНОК ДРОНОВ</div><h1>Мой прогресс</h1></div><div class="tag" id="accountTag">ВХОД НЕ ВЫПОЛНЕН</div></header>
@@ -154,7 +160,7 @@
   <div class="passport-direction"><b>🏁 Соревнования</b><span>Загрузка прогресса…</span></div>
  </div>
 </div>
-<div class="passport-highlight" id="passportHighlight"><span class="highlight-icon">✦</span><div><small>ТВОЙ СЛЕДУЮЩИЙ ШАГ</small><strong>Продолжай тренироваться — новые достижения появятся здесь</strong></div></div>
+<div class="passport-highlight" id="passportHighlight"><span class="highlight-icon">✦</span><div class="passport-highlights"><div><small>ТВОЙ СЛЕДУЮЩИЙ ШАГ</small><strong id="passportNextStep">Продолжай тренироваться — новые достижения появятся здесь</strong></div><div class="passport-latest-record" id="passportLatestRecord" hidden><small>ПОСЛЕДНИЙ РЕКОРД</small><strong id="passportLatestRecordText"></strong></div></div></div>
 <div class="notice" id="roleNote"></div>
 </section>
 <section class="card directions-hub" id="progressOverviewPanel" hidden><div class="directions-heading"><div><div class="eyebrow">ТВОЯ ТРАЕКТОРИЯ</div><h2>Мои направления</h2><p class="muted">Выбирай направление и продолжай развивать навыки пилота.</p></div><div class="directions-mark">✦</div></div><div class="module-preview directions-grid">
@@ -213,16 +219,16 @@ function renderPilotPassport(sessions,book,engineeringSessions,engineeringBook){
  const directions=[
   ["🎮 Симулятор",masteredExercises+" из "+totalExercises+" упражнений освоено","Точность и управление"],
   ["🚁 Реальные полёты",masteredMissions+" из "+totalMissions+" миссий освоено","Навыки на настоящем дроне"],
-  ["🔧 Инженерия",engDays+" инженерных дней","Практика и командные проекты"],
+  ["🔧 Инженерия",engDays+" инженерных дней","Проекты: "+(engineeringProjects.filter(p=>engineeringMembers.some(m=>m.athlete_id===currentUser.id&&m.project_id===p.id)).map(p=>p.title).join(", ")||"Пока не участвует в проектах")],
   ["🏁 Соревнования",records.length+" трасс с личными рекордами","Лучшие подтверждённые результаты"]
  ];
  const host=$("passportDirections");host.replaceChildren();
  directions.forEach((d,i)=>{const card=safeText("div","","passport-direction"),top=safeText("strong",d[0]),value=safeText("b",d[1]),desc=safeText("small",d[2]);card.append(top,value,desc);host.append(card)});
- let highlight="Продолжай тренироваться — новые достижения появятся здесь";
+ let nextStep=level>=30?"Все ступени налёта пройдены — продолжай улучшать личные результаты.":"До следующей ступени налёта осталось "+remaining.toFixed(1)+" часа.";
  const latestRace=raceResults.filter(r=>r.athlete_id===currentUser.id&&r.verified).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
- if(latestRace){const track=raceTracks.find(t=>t.id===latestRace.track_id);highlight="Последний подтверждённый результат: "+(track?.title||"трасса")+" — "+raceTime(latestRace.time_ms)}
- else if(remaining>0)highlight="До следующей ступени налёта осталось "+remaining.toFixed(1)+" часа";
- $("passportHighlight").querySelector("strong").textContent=highlight;
+ $("passportNextStep").textContent=nextStep;
+ const latestBox=$("passportLatestRecord");
+ if(latestRace){const track=raceTracks.find(t=>t.id===latestRace.track_id);$("passportLatestRecordText").textContent=(track?.title||"Трасса")+" — "+raceTime(latestRace.time_ms);latestBox.hidden=false}else{latestBox.hidden=true}
 }
 async function refreshData(){if(!currentUser)return;let sessionsQuery=supabaseClient.from("training_sessions").select("id,athlete_id,training_date,duration_minutes,notes,status,submitted_at,review_note").order("submitted_at",{ascending:false}),engineeringQuery=supabaseClient.from("engineering_sessions").select("id,athlete_id,engineering_date,duration_minutes,notes,status,submitted_at,review_note").order("submitted_at",{ascending:false});if(!isStaff){sessionsQuery=sessionsQuery.eq("athlete_id",currentUser.id);engineeringQuery=engineeringQuery.eq("athlete_id",currentUser.id)}const [sr,br,er,ebr]=await Promise.all([sessionsQuery,supabaseClient.from("pilot_book_imports").select("id,athlete_id,hours,proof_reference,imported_at"),engineeringQuery,supabaseClient.from("engineering_book_imports").select("id,athlete_id,engineering_days,proof_reference,imported_at")]);if(sr.error||br.error||er.error||ebr.error){message("roleNote","Ошибка загрузки данных: "+(sr.error||br.error||er.error||ebr.error).message);return}allSessions=sr.data||[];bookImports=br.data||[];allEngineeringSessions=er.data||[];engineeringBookImports=ebr.data||[];await refreshSimulator();await refreshMissions();await refreshRaces();await refreshEngineeringProjects();if(isStaff){await loadCoachData()}else{const mySessions=allSessions.filter(x=>x.athlete_id===currentUser.id),myBook=bookImports.find(x=>x.athlete_id===currentUser.id)||null,myEngineering=allEngineeringSessions.filter(x=>x.athlete_id===currentUser.id),myEngineeringBook=engineeringBookImports.find(x=>x.athlete_id===currentUser.id)||null;renderAthlete(mySessions,myBook);renderEngineering(myEngineering,myEngineeringBook);renderEngineeringPilotProjects();renderPilotPassport(mySessions,myBook,myEngineering,myEngineeringBook);}}
 function renderStats(sessions,book){const approved=sessions.filter(x=>x.status==="approved"),hours=approved.reduce((s,x)=>s+Number(x.duration_minutes||0),0)/60+Number(book?.hours||0),count=approved.length,completed=Math.min(30,Math.floor(hours/10)),next=completed<30?(completed+1)*10:300;$("hours").textContent=hours.toFixed(1)+" ч";$("sessions").textContent=count;$("next").textContent=completed>=30?"300 ч":next+" ч";$("levelName").textContent=completed===0?"Первый рубеж":milestoneNames[completed-1];const target=completed>=30?300:(completed+1)*10;$("levelText").textContent=completed>=30?"300 / 300 ч":hours.toFixed(1)+" / "+target+" ч";$("bar").style.width=(completed>=30?100:Math.max(0,Math.min(100,hours/target*100)))+"%";$("progressNote").textContent=completed>=30?"Все 30 наград получены.":"До следующей награды осталось "+Math.max(0,target-hours).toFixed(1)+" ч.";const ms=$("milestones");ms.replaceChildren();milestoneNames.forEach((name,i)=>{const threshold=(i+1)*10,unlocked=hours>=threshold,item=safeText("div","","milestone"+(unlocked?"":" locked")+(i===completed?" current":"")),art=safeText("div","","award-art");const awardImageCells=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,28,28,15,24,25,26,22,29];const cell=awardImageCells[i];art.style.backgroundPosition=((cell%6)*20)+"% "+(Math.floor(cell/6)*25)+"%";art.setAttribute("role","img");art.setAttribute("aria-label",name);item.append(art,safeText("strong",name),safeText("small",milestoneDescriptions[i]+" · "+threshold+" ч"));ms.append(item)});const ab=$("achievements");ab.replaceChildren();achievementDefs.forEach(a=>{const unlocked=a.test.length===2?a.test(hours,count):a.test(hours);const item=safeText("div","","achievement"+(unlocked?"":" locked"));item.append(safeText("span",a.icon,"symbol"),safeText("strong",a.name),safeText("small",a.desc));ab.append(item)});const mosquitoUnlocked=hasMosquitoAward(sessions);const secret=safeText("div","","achievement"+(mosquitoUnlocked?" mosquito-earned":" locked"));secret.append(safeText("span","🦟","symbol"),safeText("strong","Комарик, лопни шарик"),safeText("small",mosquitoUnlocked?"Секретное достижение · 5 декабря 2026":"Достижение закрыто"));ab.append(secret)}
