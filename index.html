@@ -275,8 +275,13 @@ function renderRaceMyRecords(){
 }
 function renderRaceAdmin(){
  const trackSel=$("raceResultTrack"),athleteSel=$("raceResultAthlete");if(!trackSel)return;
+ // Сохраняем текущий выбор до перерисовки списка: refreshRaces вызывается после каждого сохранения.
+ const previouslySelectedTrack=trackSel.value;
+ const previouslySelectedAthlete=athleteSel.value;
  trackSel.replaceChildren();raceTracks.filter(t=>t.active).forEach(t=>{const o=document.createElement("option");o.value=t.id;o.textContent=t.title+" ("+t.simulator+")";trackSel.append(o)});
+ if(previouslySelectedTrack && [...trackSel.options].some(o=>o.value===previouslySelectedTrack)) trackSel.value=previouslySelectedTrack;
  athleteSel.replaceChildren();raceProfiles.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.display_name||"Пилот";athleteSel.append(o)});
+ if(previouslySelectedAthlete && [...athleteSel.options].some(o=>o.value===previouslySelectedAthlete)) athleteSel.value=previouslySelectedAthlete;
  const host=$("raceAdminTracks");host.replaceChildren();
  for(const t of raceTracks){const row=safeText("div","","entry"),left=safeText("div",t.title+" ("+t.simulator+")"+(t.active?"":" · архив"),"");const toggle=safeText("button",t.active?"В архив":"Вернуть","secondary");toggle.type="button";toggle.style.width="auto";toggle.addEventListener("click",async()=>{const {error}=await supabaseClient.from("race_tracks").update({active:!t.active}).eq("id",t.id);if(error){message("raceAdminMessage",error.message);return}await refreshRaces()});row.append(left,toggle);host.append(row)}
  const resultsHost=$("raceAdminResults");resultsHost.replaceChildren();
