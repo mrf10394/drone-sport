@@ -91,7 +91,7 @@
 .passport-progress-bar{margin:0;height:10px;background:#263a2d}
 .passport-progress-bar .bar{background:linear-gradient(90deg,#9edb3f,#d0f66c);box-shadow:0 0 12px rgba(185,237,85,.2)}
 .passport-progress-foot{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:var(--muted)}
-.passport-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}
+.passport-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:12px}
 .passport-metric{position:relative;min-width:0;padding:12px 13px 11px 44px;border-radius:13px;border:1px solid #2e4838;background:rgba(10,25,17,.75);display:flex;flex-direction:column;gap:2px}
 .passport-metric .metric-icon{position:absolute;left:12px;top:14px;font-size:18px;color:#b9ed55}
 .passport-metric .label{font-size:10px;color:#b7c5b9;line-height:1.3}
@@ -150,6 +150,7 @@
  <div class="passport-metric"><span class="metric-icon">🎮</span><span class="label">Упражнения</span><strong id="passportSimCount">—</strong><small>освоено</small></div>
  <div class="passport-metric"><span class="metric-icon">🚁</span><span class="label">Полётные миссии</span><strong id="passportMissionCount">—</strong><small>освоено</small></div>
  <div class="passport-metric"><span class="metric-icon">🏁</span><span class="label">Личные рекорды</span><strong id="passportRaceCount">—</strong><small>трасс с результатом</small></div>
+ <div class="passport-metric"><span class="metric-icon">🏆</span><span class="label">Достижения</span><strong id="passportAchievementCount">0 / 0</strong><small>открыто</small></div>
 </div>
 <div class="passport-development">
  <div class="passport-section-head"><strong>Развитие по направлениям</strong><span>Твой путь в школе дронов</span></div>
@@ -209,6 +210,8 @@ function renderPilotPassport(sessions,book,engineeringSessions,engineeringBook){
  const totalExercises=simExercises.length,masteredExercises=simProgress.filter(p=>p.athlete_id===currentUser.id).length;
  const totalMissions=missions.length,masteredMissions=missionProgress.filter(p=>p.athlete_id===currentUser.id&&p.mastered_at).length;
  const engDays=engineeringSessions.filter(x=>x.status==="approved").length+Number(engineeringBook?.engineering_days||0);
+ const unlockedAchievements=achievementDefs.filter(a=>a.test.length===2?a.test(hours,approved.length):a.test(hours)).length;
+ const unlockedEngineeringAchievements=engineeringAchievementDefs.filter(a=>engDays>=a.days).length;
  const activeTracks=raceTracks.filter(t=>t.active),records=activeTracks.filter(t=>raceBest(t.id,currentUser.id));
  const level=Math.min(30,Math.floor(hours/10)),target=level>=30?300:(level+1)*10,remaining=Math.max(0,target-hours);
  $("passportLevelText").textContent=level>=10?"Опытный пилот":level>=5?"Уверенный пилот":level>=1?"Пилот в развитии":"Начало пути пилота";
@@ -216,10 +219,11 @@ function renderPilotPassport(sessions,book,engineeringSessions,engineeringBook){
  $("passportSimCount").textContent=masteredExercises+" / "+totalExercises;
  $("passportMissionCount").textContent=masteredMissions+" / "+totalMissions;
  $("passportRaceCount").textContent=records.length;
+ $("passportAchievementCount").textContent=unlockedAchievements+" / "+achievementDefs.length;
  const directions=[
   ["🎮 Симулятор",masteredExercises+" из "+totalExercises+" упражнений освоено","Точность и управление"],
   ["🚁 Реальные полёты",masteredMissions+" из "+totalMissions+" миссий освоено","Навыки на настоящем дроне"],
-  ["🔧 Инженерия",engDays+" инженерных дней","Проекты: "+(engineeringProjects.filter(p=>engineeringMembers.some(m=>m.athlete_id===currentUser.id&&m.project_id===p.id)).map(p=>p.title).join(", ")||"Пока не участвует в проектах")],
+  ["🔧 Инженерия",unlockedEngineeringAchievements+" / "+engineeringAchievementDefs.length+" достижений открыто","Инженерные дни: "+engDays+" · Проекты: "+(engineeringProjects.filter(p=>engineeringMembers.some(m=>m.athlete_id===currentUser.id&&m.project_id===p.id)).map(p=>p.title).join(", ")||"пока нет")],
   ["🏁 Соревнования",records.length+" трасс с личными рекордами","Лучшие подтверждённые результаты"]
  ];
  const host=$("passportDirections");host.replaceChildren();
