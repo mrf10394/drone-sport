@@ -216,11 +216,13 @@ label{color:#b8d5e8}
 .club-event-poster{display:block;width:100%;height:auto;max-width:760px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.34)}
 .club-event-signup{max-width:760px;margin:14px auto 0;padding:16px;border:1px solid rgba(0,217,255,.28);border-radius:14px;background:rgba(0,12,26,.68)}
 .club-event-signup-title{font-size:16px;font-weight:800;color:#f2fbff;margin-bottom:2px}
-.club-event-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
-.club-event-actions button{flex:1 1 210px;margin:0}
+.club-event-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:stretch;margin-top:10px}
+.club-event-actions button{flex:0 0 auto;width:auto;min-width:0;min-height:52px;height:auto;padding:13px 20px;margin:0;line-height:1.25;font-size:15px}
+.club-event-actions button#clubEventYes,.club-event-actions button#clubEventNo{flex:1 1 210px}
+
 .club-event-note{font-size:12px;color:#9eb9cb;margin-top:9px}
 .club-event-status{margin-top:12px}
-@media(max-width:520px){.club-event-card{padding:8px}.club-event-poster{border-radius:8px}.club-event-signup{padding:12px}.club-event-actions{flex-direction:column}.club-event-actions button{width:100%}}
+@media(max-width:520px){.club-event-card{padding:8px}.club-event-poster{border-radius:8px}.club-event-signup{padding:12px}.club-event-actions{flex-direction:column}.club-event-actions button{width:100%;flex:0 0 auto;min-height:54px;height:auto;padding:14px 16px}}
 .club-event-admin-list{display:grid;gap:8px;margin-top:12px}
 .club-event-admin-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;border:1px solid rgba(0,147,220,.25);border-radius:12px;background:#041c32}
 .club-event-admin-row small{display:block;color:#9eb9cb;margin-top:3px}
