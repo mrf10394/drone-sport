@@ -196,6 +196,10 @@ label{color:#b8d5e8}
 .progress{background:#164568}
 .bar{background:linear-gradient(90deg,#b8f52b,#00d9ff)}
 .action-row button{box-shadow:none}
+#simulatorExerciseForm .check-row{display:flex;align-items:center;gap:10px;margin:12px 0;color:#d9edf8}
+#simulatorExerciseForm .check-row input{width:18px;height:18px;margin:0}
+.sim-codeword-input{width:100%;max-width:320px;margin:8px 0}
+.sim-submitted-code{padding:9px 11px;margin-top:8px;border:1px solid rgba(0,190,255,.3);border-radius:9px;background:rgba(0,90,140,.13);color:#eaf8ff;overflow-wrap:anywhere}
 /* Club events */
 
 
@@ -403,11 +407,22 @@ label{color:#b8d5e8}
 <section class="card" hidden="" id="simulatorPanel"><div class="section-head"><h2>Симулятор — разминка</h2><span class="tag">Без рейтинга</span></div><div class="muted">Выбирай упражнение, выполняй его в симуляторе и отправляй тренеру на проверку. Освоенные навыки сохраняются.</div><div id="simulatorTracks"><div class="notice">Загрузка упражнений…</div></div><div class="notice" id="simulatorMessage"></div></section>
 <section class="card" hidden="" id="missionsPanel"><div class="section-head"><h2>Реальные полёты — миссии</h2><span class="tag">Навыки пилота</span></div><div class="muted">Выполни миссию на реальном дроне и отправь её тренеру. Освоенные миссии сохраняются в твоём прогрессе.</div><div id="missionsList"><div class="notice">Загрузка миссий…</div></div><div class="notice" id="missionsMessage"></div></section>
 <section class="card" id="coachPanel" hidden><div class="section-head"><h2>Кабинет тренера</h2><span class="tag" id="pendingCount">0 заявок</span></div>
-<details class="compact-section" open><summary>Клубные события · «Взлетаем вместе!»</summary>
+<details class="compact-section"><summary>Клубные события · «Взлетаем вместе!» · показать ответы</summary>
 <div class="muted">27 декабря 2026 · 10:00–12:00. Здесь собраны ответы семей.</div>
 <div class="club-event-counts" id="clubEventCounts"><span>Загрузка ответов…</span></div>
 <div class="club-event-admin-list" id="clubEventAdminList"></div>
 <div class="notice" id="clubEventAdminMessage"></div>
+</details>
+<details class="compact-section"><summary>Каталог навыков симулятора</summary>
+<div class="muted">Добавляй новые навыки и упражнения. Для заданий с кодовым словом включи соответствующую отметку — пилот сможет отправить ответ тренеру.</div>
+<form id="simulatorExerciseForm">
+<label for="simulatorExerciseTrack">Раздел симулятора</label><select id="simulatorExerciseTrack" required><option value="">Загрузка разделов…</option></select>
+<label for="simulatorExerciseTitle">Название навыка</label><input id="simulatorExerciseTitle" maxlength="120" required placeholder="Например, Воздушный код">
+<label for="simulatorExerciseDescription">Описание задания</label><textarea id="simulatorExerciseDescription" maxlength="700" rows="3" placeholder="Что должен выполнить пилот"></textarea>
+<label class="check-row"><input id="simulatorExerciseCodeRequired" type="checkbox"> Требовать кодовое слово от пилота</label>
+<button type="submit">Добавить навык</button>
+</form><div class="notice" id="simulatorExerciseAdminMessage"></div>
+<div id="simulatorExerciseAdminCatalog"></div>
 </details>
 <details class="compact-section" open><summary>Заявки на проверку</summary><div id="requests"></div><div class="notice" id="emptyRequests">Новых заявок пока нет.</div><hr style="border-color:var(--line);margin:20px 0"><h2>Упражнения симулятора на проверку</h2><div id="simulatorRequests"></div><div class="notice" id="emptySimulatorRequests">Новых упражнений на проверку нет.</div><hr style="border-color:var(--line);margin:20px 0"></details><details class="compact-section"><summary>Перенос данных из книжек</summary><details class="compact-subsection"><summary>Перенос налёта из лётной книжки</summary><h2>Разовый перенос из лётной книжки</h2><div class="muted">Перенос доступен только тренеру/администратору и выполняется один раз на спортсмена.</div><label for="bookAthlete">Спортсмен</label><select id="bookAthlete"><option value="">Загрузка списка…</option></select><div class="grid2"><div><label for="bookHours">Часы по лётной книжке</label><input id="bookHours" type="number" min="0" step="0.1" placeholder="Например, 105"></div><div><label for="bookProof">Основание / примечание</label><input id="bookProof" maxlength="160" placeholder="Книжка проверена, дата"></div></div><button id="importBook" type="button">Подтвердить разовый перенос</button><div class="notice" id="bookStatus"></div><hr style="border-color:var(--line);margin:20px 0"></details><details class="compact-subsection"><summary>Перенос инженерных дней из книжки</summary><h2>Разовый перенос инженерных дней из книжки</h2><div class="muted">Укажите суммарные инженерные часы из проверенной книжки. Для достижений каждый час переводится в два инженерных дня (30 минут на день); перенос выполняется один раз на спортсмена.</div><label for="engineeringBookAthlete">Спортсмен</label><select id="engineeringBookAthlete"><option value="">Загрузка списка…</option></select><div class="grid2"><div><label for="engineeringBookHours">Инженерные часы по книжке</label><input id="engineeringBookHours" type="number" min="0" step="0.5" placeholder="Например, 10"></div><div><label for="engineeringBookProof">Основание / примечание</label><input id="engineeringBookProof" maxlength="160" placeholder="Книжка проверена, дата"></div></div><button id="importEngineeringBook" type="button">Подтвердить перенос инженерных дней</button><div class="notice" id="engineeringBookStatus"></div><hr style="border-color:var(--line);margin:20px 0"></details></details><details class="compact-section"><summary>Инженерные дни на подтверждение</summary><h2>Инженерные дни на подтверждение</h2><div id="engineeringRequests"></div><div class="notice" id="emptyEngineeringRequests">Новых инженерных заявок пока нет.</div><hr style="border-color:var(--line);margin:20px 0"></details><details class="compact-section"><summary>Инженерные проекты и команды</summary><h2>Инженерные проекты и команды</h2><div class="muted">Создай проект, затем сформируй команды и распредели пилотов. Количество изделий и наборов не учитывается.</div><form id="engineeringProjectForm"><label for="engineeringProjectTitle">Название проекта</label><input id="engineeringProjectTitle" maxlength="140" required placeholder="Например, Радиоконструктор — металлоискатель"><label for="engineeringProjectDescription">Описание проекта</label><textarea id="engineeringProjectDescription" maxlength="1000" rows="3" placeholder="Что предстоит сделать командам"></textarea><button type="submit">Создать проект</button></form><div class="notice" id="engineeringProjectMessage"></div><form id="engineeringGroupForm" style="margin-top:16px"><label for="engineeringGroupProject">Проект</label><select id="engineeringGroupProject" required><option value="">Сначала создай проект</option></select><label for="engineeringGroupName">Название команды</label><input id="engineeringGroupName" maxlength="100" required placeholder="Например, Команда 1"><label for="engineeringGroupAthletes">Участники команды</label><select id="engineeringGroupAthletes" multiple size="7" required></select><div class="muted">Можно выбрать нескольких пилотов. Участник может состоять только в одной команде одного проекта.</div><div class="engineering-team-actions"><button id="engineeringGroupSubmit" type="submit">Создать команду и добавить пилотов</button><button id="engineeringGroupCancel" type="button" class="secondary" hidden>Отмена</button></div></form><div id="engineeringProjectAdminList"></div><hr style="border-color:var(--line);margin:20px 0"></details><details class="compact-section"><summary>Соревнования и результаты</summary><h2>Соревнования и результаты</h2><div class="muted">Добавляй трассы и заноси результаты прямо здесь. Для каждого пилота можно сохранять несколько попыток; лучший подтверждённый результат попадёт в рейтинг.</div><form id="raceTrackForm"><label for="raceTrackTitle">Название трассы</label><input id="raceTrackTitle" maxlength="140" required placeholder="Например, RaceGo"><label for="raceTrackSimulator">Симулятор</label><input id="raceTrackSimulator" maxlength="80" required placeholder="Например, RDS"><label for="raceTrackDescription">Примечание (необязательно)</label><input id="raceTrackDescription" maxlength="300" placeholder="Категория, соревнование или комментарий"><button type="submit">Добавить трассу</button></form><div class="notice" id="raceAdminMessage"></div><div id="raceAdminTracks"></div><h3 style="margin-top:18px">Внести результат</h3><label for="raceResultTrack">Трасса</label><select id="raceResultTrack" required><option value="">Загрузка…</option></select><label for="raceResultAthlete">Пилот</label><select id="raceResultAthlete" required><option value="">Загрузка…</option></select><div class="grid2"><div><label for="raceResultTime">Время (секунды)</label><input id="raceResultTime" type="number" min="0.001" step="0.001" required placeholder="Например, 42.735"></div><div><label for="raceResultDate">Дата попытки</label><input id="raceResultDate" type="date" required></div></div><label for="raceResultNote">Примечание</label><input id="raceResultNote" maxlength="300" placeholder="Необязательно"><button type="submit" form="raceResultForm">Сохранить результат</button><form id="raceResultForm"></form><div id="raceAdminResults"></div><hr style="border-color:var(--line);margin:20px 0"></details><details class="compact-section"><summary>Спортсмены</summary><h2>Спортсмены</h2><div id="roster"></div><hr style="border-color:var(--line);margin:20px 0"></details><details class="compact-section"><summary>Миссии реальных полётов</summary><h2>Миссии реальных полётов</h2><div class="muted">Добавляй и редактируй каталог миссий. Список можно постепенно утвердить без изменения кода.</div><form id="missionCreateForm"><label for="missionTitle">Название миссии</label><input id="missionTitle" maxlength="120" required placeholder="Например, взлёт и посадка в заданной зоне"><label for="missionDescription">Описание и критерии выполнения</label><input id="missionDescription" maxlength="500" placeholder="Что должен продемонстрировать пилот"><button type="submit">Добавить миссию</button></form><div class="notice" id="missionAdminMessage"></div><h2 style="margin-top:20px">Миссии на проверку</h2><div id="missionRequests"></div><div class="notice" id="emptyMissionRequests">Новых миссий на проверку нет.</div><h2 style="margin-top:20px">Каталог миссий</h2><div id="missionCatalog"></div></details></section>
 <section class="card" hidden="" id="competitionsPanel"><div class="section-head"><h2>Соревнования</h2><span class="tag">Рекорды пилотов</span></div><div class="muted">Выбирай трассу, смотри лучшие подтверждённые результаты и историю своих попыток.</div><div class="tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"><button class="secondary" id="raceTabTracks" type="button">Трассы</button><button class="secondary" id="raceTabMine" type="button">Мои рекорды</button></div><div id="raceTrackCards"></div><div hidden="" id="raceTrackDetail"></div><div hidden="" id="raceMyRecords"></div><div class="notice" id="raceMessage"></div><label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input id="racePublicOptIn" style="width:auto;margin:0" type="checkbox"/> Показывать моё имя и первую букву фамилии в общих рейтингах</label><div class="muted">Если не включать этот пункт, твои результаты не будут отображаться другим пилотам. Тренер продолжит видеть полные данные.</div></section>
@@ -693,46 +708,65 @@ function renderSimulator(){
    const latest=attempts[0],pending=latest?.status==="pending";
    const row=safeText("div","","sim-exercise"),main=safeText("div","","sim-exercise-main");
    main.append(safeText("div",ex.title,"sim-exercise-title"));if(ex.description)main.append(safeText("div",ex.description,"sim-exercise-desc"));
-   const state=safeText("div",mastered?"✓ Освоено":pending?"На проверке":latest?.status==="needs_repeat"?"Нужно повторить":"Не освоено","sim-state"+(mastered?" done":""));
+   const state=safeText("div",mastered?"✓ Освоено":pending?"На проверке":latest?.status==="needs_repeat"?"Не освоено":"Не освоено","sim-state"+(mastered?" done":""));
    row.append(main,state);
-   if(!isStaff){const btn=safeText("button",pending?"Ожидает проверки":"Отправить результат",pending?"secondary":"");btn.type="button";btn.disabled=pending;btn.addEventListener("click",()=>submitSimulatorAttempt(ex.id));row.append(btn)}
+   if(!isStaff){
+    if(ex.requires_code_word){
+     const input=safeText("input");input.type="text";input.maxLength=120;input.autocomplete="off";input.placeholder="Введи найденное кодовое слово";input.className="sim-codeword-input";input.disabled=pending||mastered;main.append(input);
+     const btn=safeText("button",pending?"Ответ отправлен":mastered?"Навык освоен":"Отправить кодовое слово",pending||mastered?"secondary":"");btn.type="button";btn.disabled=pending||mastered;btn.addEventListener("click",()=>submitSimulatorAttempt(ex.id,input.value));row.append(btn);
+    }else{
+     const btn=safeText("button",pending?"Ожидает проверки":"Отправить результат",pending?"secondary":"");btn.type="button";btn.disabled=pending;btn.addEventListener("click",()=>submitSimulatorAttempt(ex.id,""));row.append(btn);
+    }
+   }
    card.append(row);
   }
   host.append(card);
  }
 }
-async function submitSimulatorAttempt(exerciseId){
- const {error}=await supabaseClient.from("simulator_attempts").insert({athlete_id:currentUser.id,exercise_id:exerciseId,status:"pending"});
+async function submitSimulatorAttempt(exerciseId,codeWord=""){
+ const exercise=simExercises.find(e=>e.id===exerciseId),answer=String(codeWord||"").trim();
+ if(exercise?.requires_code_word&&!answer){message("simulatorMessage","Введи кодовое слово перед отправкой.");return}
+ const payload={athlete_id:currentUser.id,exercise_id:exerciseId,status:"pending"};
+ if(exercise?.requires_code_word)payload.submitted_code_word=answer;
+ const {error}=await supabaseClient.from("simulator_attempts").insert(payload);
  if(error){message("simulatorMessage","Не удалось отправить результат: "+error.message);return}
- message("simulatorMessage","Результат отправлен тренеру на проверку.");await refreshSimulator();
+ message("simulatorMessage",exercise?.requires_code_word?"Кодовое слово отправлено тренеру на проверку.":"Результат отправлен тренеру на проверку.");await refreshSimulator();
 }
 async function refreshSimulator(){
  const queries=[
   supabaseClient.from("simulator_tracks").select("id,slug,title,description,sort_order,active").eq("active",true).order("sort_order"),
-  supabaseClient.from("simulator_exercises").select("id,track_id,title,description,sort_order,active").eq("active",true).order("sort_order"),
-  supabaseClient.from("simulator_attempts").select("id,athlete_id,exercise_id,status,submitted_at,reviewed_by,reviewed_at,review_note").order("submitted_at",{ascending:false}),
+  supabaseClient.from("simulator_exercises").select("id,track_id,title,description,sort_order,active,requires_code_word").eq("active",true).order("sort_order"),
+  supabaseClient.from("simulator_attempts").select("id,athlete_id,exercise_id,status,submitted_at,reviewed_by,reviewed_at,review_note,submitted_code_word").order("submitted_at",{ascending:false}),
   supabaseClient.from("pilot_exercise_progress").select("athlete_id,exercise_id,mastered_at,mastered_by")
  ];
  if(isStaff)queries.push(supabaseClient.from("profiles").select("id,display_name"));
  const results=await Promise.all(queries),[tr,ex,at,pr]=results;
  const err=tr.error||ex.error||at.error||pr.error;if(err){message("simulatorMessage","Модуль симулятора пока не подключён: "+err.message);return}
  simTracks=tr.data||[];simExercises=ex.data||[];simAttempts=(at.data||[]).filter(a=>isStaff||a.athlete_id===currentUser.id);simProgress=(pr.data||[]).filter(p=>isStaff||p.athlete_id===currentUser.id);simProfiles=isStaff?(results[4]?.data||[]):[];renderSimulator();
- if(isStaff)renderSimulatorRequests();
+ if(isStaff){populateSimulatorTrackSelect();renderSimulatorRequests();renderSimulatorAdminCatalog();}
 }
 function renderSimulatorRequests(){
  const host=$("simulatorRequests");if(!host)return;host.replaceChildren();
  const pending=simAttempts.filter(a=>a.status==="pending");$("emptySimulatorRequests").hidden=pending.length>0;
  for(const a of pending){const ex=simExercises.find(e=>e.id===a.exercise_id),tr=simTracks.find(t=>t.id===ex?.track_id),card=safeText("div","","request"),head=safeText("div","","request-head"),info=document.createElement("div");
   const athleteLabel=simProfiles.find(p=>p.id===a.athlete_id)?.display_name||("Пилот · "+a.athlete_id.slice(0,8));info.append(safeText("strong",athleteLabel),safeText("div",(tr?.title||"Симулятор")+" · "+(ex?.title||"Упражнение"),"muted"),safeText("div",new Date(a.submitted_at).toLocaleString("ru-RU"),"muted"));head.append(info);
-  const actions=safeText("div","","action-row"),approve=safeText("button","Освоено"),repeat=safeText("button","Нужно повторить","secondary");approve.type=repeat.type="button";approve.addEventListener("click",()=>reviewSimulatorAttempt(a,"approved"));repeat.addEventListener("click",()=>reviewSimulatorAttempt(a,"needs_repeat"));actions.append(approve,repeat);card.append(head,actions);host.append(card);
+  if(ex?.requires_code_word){const answer=safeText("div","Кодовое слово: "+(a.submitted_code_word||"не указано"),"sim-submitted-code");card.append(head,answer)}else card.append(head);
+  const actions=safeText("div","","action-row"),approve=safeText("button","Освоено"),repeat=safeText("button","Не освоено","secondary");approve.type=repeat.type="button";approve.addEventListener("click",()=>reviewSimulatorAttempt(a,"approved"));repeat.addEventListener("click",()=>reviewSimulatorAttempt(a,"needs_repeat"));actions.append(approve,repeat);card.append(actions);host.append(card);
  }
 }
+function simulatorExerciseAdminMessage(text,isError=false){const el=$("simulatorExerciseAdminMessage");if(el){el.textContent=text;el.style.borderColor=isError?"#b85c5c":""}}
+function populateSimulatorTrackSelect(){const select=$("simulatorExerciseTrack");if(!select)return;const previous=select.value;select.replaceChildren();for(const track of simTracks){const option=document.createElement("option");option.value=track.id;option.textContent=track.title;select.append(option)}if(previous&&simTracks.some(t=>t.id===previous))select.value=previous;if(!simTracks.length){const option=document.createElement("option");option.value="";option.textContent="Сначала добавь раздел симулятора";select.append(option)}}
+function renderSimulatorAdminCatalog(){const host=$("simulatorExerciseAdminCatalog");if(!host)return;host.replaceChildren();for(const ex of simExercises){const track=simTracks.find(t=>t.id===ex.track_id),row=safeText("div","","entry"),info=document.createElement("div");info.append(safeText("strong",ex.title),safeText("div",(track?.title||"Раздел")+(ex.requires_code_word?" · требуется кодовое слово":""),"muted"));row.append(info);host.append(row)}}
+$("simulatorExerciseForm")?.addEventListener("submit",async e=>{e.preventDefault();if(!isStaff)return;const trackId=$("simulatorExerciseTrack").value,title=$("simulatorExerciseTitle").value.trim(),description=$("simulatorExerciseDescription").value.trim(),requiresCodeWord=$("simulatorExerciseCodeRequired").checked;if(!trackId||!title)return;const nextOrder=Math.max(0,...simExercises.filter(x=>x.track_id===trackId).map(x=>Number(x.sort_order)||0))+1;const {error}=await supabaseClient.from("simulator_exercises").insert({track_id:trackId,title,description,sort_order:nextOrder,active:true,requires_code_word:requiresCodeWord});if(error){simulatorExerciseAdminMessage("Не удалось добавить навык: "+error.message,true);return}$("simulatorExerciseForm").reset();simulatorExerciseAdminMessage("Навык добавлен в каталог.");await refreshSimulator()});
 async function reviewSimulatorAttempt(attempt,status){
  const now=new Date().toISOString();const {error}=await supabaseClient.from("simulator_attempts").update({status,reviewed_by:currentUser.id,reviewed_at:now}).eq("id",attempt.id);
  if(error){message("roleNote","Не удалось проверить упражнение: "+error.message);return}
  if(status==="approved"){
   const {error:progressError}=await supabaseClient.from("pilot_exercise_progress").upsert({athlete_id:attempt.athlete_id,exercise_id:attempt.exercise_id,mastered_at:now,mastered_by:currentUser.id},{onConflict:"athlete_id,exercise_id"});
   if(progressError){message("roleNote","Попытка подтверждена, но не удалось обновить освоение: "+progressError.message);return}
+ }else{
+  const {error:progressError}=await supabaseClient.from("pilot_exercise_progress").delete().eq("athlete_id",attempt.athlete_id).eq("exercise_id",attempt.exercise_id);
+  if(progressError){message("roleNote","Статус изменён, но не удалось обновить освоение: "+progressError.message);return}
  }
  await refreshSimulator();
 }
